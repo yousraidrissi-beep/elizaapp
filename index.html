@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cabinet Vétérinaire EL KASTALI — Générateur de rapports de sérologie</title>
+<meta name="description" content="Import du reçu ELISA, vérification des données et génération du rapport de sérologie au format Word.">
+<link rel="icon" href="assets/logo.png">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<!-- ═══════════════ EN-TÊTE ═══════════════ -->
+<header class="bandeau">
+  <div class="wrap">
+    <img src="assets/logo.png" alt="Cabinet Vétérinaire EL KASTALI" class="logo">
+    <div>
+      <h1>Générateur de rapports de sérologie</h1>
+      <p class="sous">Import du reçu ELISA · vérification · export Word</p>
+    </div>
+    <span class="specialites">Bactériologie · Sérologie · PCR</span>
+  </div>
+</header>
+
+<!-- ═══════════════ FIL D'ÉTAPES ═══════════════ -->
+<nav class="etapes wrap" id="etapes">
+  <span class="et actif" data-et="1"><b>1</b> Import du reçu</span>
+  <span class="et" data-et="2"><b>2</b> Vérification et saisie</span>
+  <span class="et" data-et="3"><b>3</b> Rapport Word</span>
+</nav>
+
+<main class="wrap">
+
+<!-- ═══════════════ ÉTAPE 1 — IMPORT ═══════════════ -->
+<section id="vue1">
+  <div class="depot" id="depot">
+    <p class="dTitre">Déposez ici le reçu de la machine ELISA</p>
+    <p class="dSous">Fichier PDF généré par l'automate — ou cliquez pour le sélectionner</p>
+    <input type="file" id="fichier" accept="application/pdf,.pdf" hidden>
+    <button class="btn" id="btnParcourir">Choisir un fichier</button>
+    <p class="dEtat" id="etatImport"></p>
+  </div>
+
+  <div class="note">
+    <b>Comment ça marche.</b> Tout se passe dans votre navigateur : aucun fichier n'est
+    envoyé sur internet, aucune donnée n'est enregistrée sur un serveur. Le reçu est lu
+    localement, vous vérifiez les données, puis le rapport Word est produit sur votre poste.
+  </div>
+</section>
+
+<!-- ═══════════════ ÉTAPE 2 — VÉRIFICATION ═══════════════ -->
+<section id="vue2" hidden>
+
+  <div class="bandAlerte" id="bandAlerte" hidden></div>
+
+  <!-- ---------- saisie manuelle ---------- -->
+  <div class="bloc bloc-saisie">
+    <p class="rub">À compléter par vous — absent du reçu de la machine</p>
+    <h2>Identification de l'élevage et du prélèvement</h2>
+
+    <div class="grille">
+      <label>Date du rapport
+        <input type="text" id="fDate" placeholder="jj/mm/aaaa">
+        <span class="aide" id="aideDate"></span>
+      </label>
+      <label>Type d'analyse
+        <input type="text" id="fAnalyse" placeholder="ELISA AI">
+      </label>
+      <label>Référence
+        <input type="text" id="fRef">
+      </label>
+
+      <label>Nom de l'élevage
+        <input type="text" id="fElevage">
+      </label>
+      <label>Adresse de l'élevage
+        <input type="text" id="fAdresse">
+      </label>
+      <label>Éleveur
+        <input type="text" id="fEleveur">
+      </label>
+
+      <label>Type de production
+        <input type="text" id="fProduction" placeholder="Poulet de chair, pondeuse…">
+      </label>
+      <label>Effectif
+        <input type="text" id="fEffectif">
+      </label>
+      <label>Bâtiment
+        <input type="text" id="fBatiment">
+      </label>
+
+      <label>Lot
+        <input type="text" id="fLot">
+      </label>
+      <label>Âge
+        <input type="text" id="fAge" placeholder="49 jours">
+      </label>
+      <label>Commentaire
+        <input type="text" id="fCommentaire" placeholder="Titres d'anticorps AI">
+      </label>
+    </div>
+  </div>
+
+  <!-- ---------- résultats extraits ---------- -->
+  <div class="bloc">
+    <p class="rub">Extrait automatiquement du reçu — modifiable</p>
+    <h2>Résultats statistiques</h2>
+    <div class="grille g4">
+      <label>Nombre de sérums <input type="text" id="fNb"></label>
+      <label>Moyenne des titres <input type="text" id="fMoyenne"></label>
+      <label>Coefficient de variation (%) <input type="text" id="fCV"></label>
+      <label>Écart type <input type="text" id="fSD"></label>
+      <label>Moyenne géométrique <input type="text" id="fGMean"></label>
+      <label>Minimum <input type="text" id="fMin"></label>
+      <label>Maximum <input type="text" id="fMax"></label>
+      <label>Technicien <input type="text" id="fTech"></label>
+    </div>
+  </div>
+
+  <!-- ---------- interprétation ---------- -->
+  <div class="bloc bloc-interp">
+    <p class="rub">Interprétation</p>
+    <h2>Homogénéité du lot</h2>
+    <div class="verdictCV" id="verdictCV"></div>
+    <label class="pleine">Interprétation du niveau des titres — <b>à rédiger par le vétérinaire</b>
+      <textarea id="fInterpretation" rows="4"
+        placeholder="Commentez ici le niveau de la moyenne des titres au regard de l'âge du lot, du programme vaccinal et de la pression d'infection attendue."></textarea>
+    </label>
+    <p class="aide">Le système renseigne uniquement l'homogénéité, calculée sur le coefficient
+      de variation. Le jugement sur le niveau des titres vous appartient et reste vide tant
+      que vous ne l'avez pas rédigé.</p>
+  </div>
+
+  <!-- ---------- graphique ---------- -->
+  <div class="bloc">
+    <p class="rub">Extrait du reçu en haute définition</p>
+    <h2>Histogramme des groupes de titres</h2>
+    <div class="apercuGraph" id="apercuGraph"></div>
+    <p class="aide" id="aideGraph"></p>
+  </div>
+
+  <!-- ---------- tableau des puits ---------- -->
+  <div class="bloc">
+    <p class="rub">Extrait automatiquement — cliquez dans une cellule pour corriger</p>
+    <h2>Tableau des puits</h2>
+    <div class="tabWrap">
+      <table id="tabPuits">
+        <thead><tr>
+          <th>N°</th><th>Puits</th><th>O.D.</th><th>S/P</th>
+          <th>Titre</th><th>Groupe</th><th>Résultat</th><th></th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <button class="btn creux" id="btnLigne">+ Ajouter une ligne</button>
+  </div>
+
+  <div class="actions">
+    <button class="btn creux" id="btnRetour">← Reprendre un autre reçu</button>
+    <button class="btn" id="btnGenerer">Générer le rapport Word</button>
+  </div>
+</section>
+
+<!-- ═══════════════ ÉTAPE 3 — TERMINÉ ═══════════════ -->
+<section id="vue3" hidden>
+  <div class="fini">
+    <p class="fTitre">Rapport généré</p>
+    <p class="fSous" id="nomFichier"></p>
+    <p class="aide">Le fichier a été téléchargé dans votre dossier de téléchargements.
+      Il s'ouvre dans Word et reste entièrement modifiable.</p>
+    <div class="actions">
+      <button class="btn creux" id="btnRevoir">← Revenir à la vérification</button>
+      <button class="btn" id="btnNouveau">Traiter un autre reçu</button>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <b>Cabinet Vétérinaire EL KASTALI</b><br>
+      Avenue Mohammed VI, Imm. J5, RDC, EL JADIDA<br>
+      Tél. 05.23.35.38.64 · elkastali@laboratoireveterinaire.com
+    </div>
+    <div class="droite">IF : 40251402<br>ICE : 003290222000001</div>
+  </div>
+</footer>
+
+<!-- ═══════════════ BIBLIOTHÈQUES ═══════════════ -->
+<script src="assets/lib/pdf.min.js"></script>
+<script src="assets/lib/docx.umd.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
